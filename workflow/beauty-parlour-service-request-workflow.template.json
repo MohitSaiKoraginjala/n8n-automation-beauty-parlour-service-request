@@ -1,0 +1,189 @@
+{
+  "name": "Beauty Parlour Service Request Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Request Form (Responses)",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1350935294,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "name": "Google Sheets Trigger"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are an assistant for a beauty parlour.\n\nA customer has submitted a booking request through Google Form.\n\nCreate a short, clear, professional notification message for the parlour owner.\n\nUse this format:\n\nNew Booking\n\nCustomer Name: [name]\nPhone Number: [phone]\nService Required: [service]\nAppointment Date: [date]\nPreferred Time Slot: [time slot]\nSpecial Request: [special request]\n\nEnd with:\nPlease contact the customer to confirm the appointment.\n\nCustomer details:\nCustomer Name: {{$json['Customer Name']}}\nPhone Number: {{$json['Phone Number']}}\nCustomer Email: {{$json['Customer Email']}}\nService Required: {{$json['Service Required']}}\nAppointment Date: {{$json['Preferred Appointment Date']}}\nPreferred Time Slot: {{$json['Preferred Time Slot']}}\nSpecial Request: {{ $json['Any Special Request'] }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        0
+      ],
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>GlowNest Beauty Studio - Request Confirmation</title>\n\n  <style>\n    @page {\n      size: A4 portrait;\n      margin: 8mm;\n    }\n\n    * {\n      box-sizing: border-box;\n      -webkit-print-color-adjust: exact !important;\n      print-color-adjust: exact !important;\n    }\n\n    html,\n    body {\n      margin: 0;\n      padding: 0;\n      background-color: #ffffff;\n      font-family: Arial, Helvetica, sans-serif;\n      color: #2a2a2a;\n    }\n\n    body {\n      width: 210mm;\n      min-height: 297mm;\n      font-size: 14px;\n    }\n\n    .page {\n      width: 190mm;\n      min-height: 276mm;\n      margin: 0 auto;\n      background-color: #ffffff;\n      border: 1px solid #decbd4;\n      border-radius: 14px;\n      overflow: hidden;\n      display: flex;\n      flex-direction: column;\n    }\n\n    .header {\n      background-color: #5a1236;\n      color: #ffffff;\n      text-align: center;\n      padding: 30px 30px 26px;\n      border-bottom: 6px solid #b85d88;\n    }\n\n    .brand-mark {\n      width: 54px;\n      height: 54px;\n      margin: 0 auto 12px;\n      border-radius: 50%;\n      background-color: #ffffff;\n      color: #5a1236;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      font-size: 25px;\n      font-weight: 800;\n      letter-spacing: 1px;\n    }\n\n    .header h1 {\n      margin: 0;\n      font-size: 42px;\n      line-height: 1.05;\n      font-weight: 900;\n      letter-spacing: 0.8px;\n      color: #ffffff;\n    }\n\n    .header p {\n      margin: 10px 0 15px;\n      font-size: 16px;\n      color: #f6e8ef;\n      font-weight: 500;\n    }\n\n    .badge {\n      display: inline-block;\n      padding: 8px 22px;\n      border-radius: 22px;\n      background-color: #ffffff;\n      color: #5a1236;\n      font-size: 14px;\n      font-weight: 800;\n    }\n\n    .content {\n      flex: 1;\n      padding: 30px 34px 22px;\n    }\n\n    .message-box {\n      background-color: #fff5f9;\n      border-left: 7px solid #b85d88;\n      padding: 18px 20px;\n      margin-bottom: 25px;\n      font-size: 14.5px;\n      line-height: 1.5;\n    }\n\n    .message-box p {\n      margin: 0 0 10px;\n    }\n\n    .message-box p:last-child {\n      margin-bottom: 0;\n    }\n\n    .highlight {\n      color: #5a1236;\n      font-weight: 800;\n    }\n\n    .section-title {\n      font-size: 19px;\n      font-weight: 900;\n      color: #5a1236;\n      margin: 23px 0 11px;\n      padding-bottom: 7px;\n      border-bottom: 2px solid #decbd4;\n    }\n\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      margin-bottom: 16px;\n    }\n\n    td {\n      padding: 11px 12px;\n      border-bottom: 1px solid #ececec;\n      font-size: 14px;\n      line-height: 1.35;\n      vertical-align: top;\n    }\n\n    td.label {\n      width: 36%;\n      font-weight: 800;\n      color: #333333;\n      background-color: #fbf6f8;\n    }\n\n    td.value {\n      color: #222222;\n      background-color: #ffffff;\n    }\n\n    .note {\n      margin-top: 22px;\n      padding: 15px 16px;\n      border: 1px solid #dedede;\n      background-color: #fafafa;\n      color: #4f4f4f;\n      font-size: 13px;\n      line-height: 1.45;\n    }\n\n    .footer {\n      padding: 14px 24px;\n      text-align: center;\n      border-top: 1px solid #decbd4;\n      background-color: #fbf6f8;\n      color: #666666;\n      font-size: 12px;\n      line-height: 1.35;\n    }\n  </style>\n</head>\n\n<body>\n  <div class=\"page\">\n\n    <div class=\"header\">\n      <div class=\"brand-mark\">GN</div>\n      <h1>GlowNest Beauty Studio</h1>\n      <p>Customer Service Request Confirmation</p>\n      <div class=\"badge\">Request Received</div>\n    </div>\n\n    <div class=\"content\">\n\n      <div class=\"message-box\">\n        <p>\n          Dear <strong>{{ $('Google Sheets Trigger').first().json[\"Customer Name\"] }}</strong>,\n        </p>\n\n        <p>\n          Thank you for submitting your service request with\n          <span class=\"highlight\">GlowNest Beauty Studio</span>.\n          This document confirms that your request has been received successfully.\n          Our team will review your details and contact you shortly to confirm the appointment.\n        </p>\n      </div>\n\n      <div class=\"section-title\">Customer Details</div>\n\n      <table>\n        <tr>\n          <td class=\"label\">Customer Name</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Customer Name\"] }}</td>\n        </tr>\n        <tr>\n          <td class=\"label\">Customer Email</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Customer Email\"] }}</td>\n        </tr>\n        <tr>\n          <td class=\"label\">Phone Number</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Phone Number\"] }}</td>\n        </tr>\n      </table>\n\n      <div class=\"section-title\">Appointment Request Details</div>\n\n      <table>\n        <tr>\n          <td class=\"label\">Service Requested</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Service Required\"] }}</td>\n        </tr>\n        <tr>\n          <td class=\"label\">Preferred Appointment Date</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Preferred Appointment Date\"] }}</td>\n        </tr>\n        <tr>\n          <td class=\"label\">Preferred Time Slot</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Preferred Time Slot\"] }}</td>\n        </tr>\n        <tr>\n          <td class=\"label\">Special Request</td>\n          <td class=\"value\">{{ $('Google Sheets Trigger').first().json[\"Any Special Request?\"] || \"None\" }}</td>\n        </tr>\n      </table>\n\n      <div class=\"note\">\n        <strong>Important Note:</strong><br>\n        This is a request confirmation only. It does not guarantee final appointment approval.\n        The appointment will be confirmed after the studio checks availability and contacts you.\n      </div>\n\n    </div>\n\n    <div class=\"footer\">\n      GlowNest Beauty Studio | Automated Confirmation Document<br>\n      Please keep this document for your reference.\n    </div>\n\n  </div>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        0
+      ],
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.html }}",
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-pdfbolt.pdfBolt",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        0
+      ],
+      "name": "PDFBolt"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').first().json[\"Customer Email\"] }}",
+        "subject": "Beauty Parlour Service Request Received",
+        "message": "=<p>Dear {{ $('Google Sheets Trigger').first().json[\"Customer Name\"] }},</p> \n\n<p>Thank you for submitting your beauty parlour service request.</p>  \n\n<p>We have received your request successfully. Please find your confirmation PDF attached.</p> \n\n<p>Our team will contact you soon to confirm the appointment.</p> \n\n<p>Regards,<br>\nBeauty Parlour Team</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        0
+      ],
+      "name": "Send a message"
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "PDFBolt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDFBolt": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": []
+}
